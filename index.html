@@ -1,0 +1,221 @@
+diff --git a/index.html b/index.html
+index c4ce9dbebb6b224fbd2c065694195e17576d99e3..a04d54936a92843a4e893e09f2771060654a10b4 100644
+--- a/index.html
++++ b/index.html
+@@ -1,145 +1,99 @@
+ <!DOCTYPE html>
+ <html lang="es">
+ <head>
+   <meta charset="UTF-8">
+-  <title>Resolver Desigualdades</title>
++  <title>Programar Visita Médica</title>
+   <style>
+     body {
+       font-family: Arial, sans-serif;
+       margin: 40px;
+-      background-color: #f9f9f9;
++      background-color: #f2f2f2;
+     }
+-    h2 {
++    h1 {
+       color: #333;
+     }
+-    input {
+-      width: 400px;
+-      padding: 10px;
+-      margin-bottom: 10px;
+-      font-size: 16px;
++    form {
++      display: flex;
++      flex-direction: column;
++      width: 300px;
++      margin-bottom: 30px;
+     }
+-    button {
+-      padding: 10px 15px;
+-      font-size: 16px;
+-      background-color: #007bff;
+-      color: white;
+-      border: none;
+-      cursor: pointer;
++    label {
++      margin-top: 10px;
+     }
+-    button:hover {
+-      background-color: #0056b3;
++    input, select, button {
++      padding: 8px;
++      font-size: 14px;
++      margin-top: 5px;
+     }
+-    pre {
+-      background-color: #efefef;
+-      padding: 15px;
+-      border-radius: 5px;
++    table {
++      border-collapse: collapse;
++      width: 100%;
++    }
++    th, td {
++      border: 1px solid #ccc;
++      padding: 8px;
++      text-align: left;
+     }
+   </style>
+ </head>
+ <body>
+-  <h2>Resolver desigualdades lineales y cuadr&aacute;ticas</h2>
+-  <input type="text" id="inequality" placeholder="Ej: x^2 + 5x - 6 >= 0">
+-  <button onclick="resolver()">Resolver</button>
+-  <h3>Resultado:</h3>
+-  <pre id="resultado"></pre>
+-
+-  <script>
+-    function resolver() {
+-      const input = document.getElementById("inequality").value;
+-      const output = document.getElementById("resultado");
+-      output.textContent = "";
+-      try {
+-        const inequality = input.replace(/\s+/g, '');
+-        const match = inequality.match(/(.+)([<>]=?|==)(.+)/);
+-
+-        if (!match) {
+-          output.textContent = "Formato inválido. Ejemplo: x^2+5x-6>=0";
+-          return;
+-        }
++  <h1>Programar Visita Médica</h1>
++  <form id="appointment-form">
++    <label>Nombre del paciente
++      <input type="text" id="patient" required>
++    </label>
++    <label>Médico
++      <input type="text" id="doctor" required>
++    </label>
++    <label>Fecha
++      <input type="date" id="date" required>
++    </label>
++    <label>Hora
++      <input type="time" id="time" required>
++    </label>
++    <button type="submit">Agregar cita</button>
++  </form>
+ 
+-        const left = match[1];
+-        const operator = match[2];
+-        const right = match[3];
+-        const expr = left + '-(' + right + ')';
+-        const coeffs = getCoefficients(expr);
++  <table id="appointments" style="display:none;">
++    <thead>
++      <tr>
++        <th>Paciente</th>
++        <th>Médico</th>
++        <th>Fecha</th>
++        <th>Hora</th>
++      </tr>
++    </thead>
++    <tbody></tbody>
++  </table>
+ 
+-        if (coeffs.a === 0 && coeffs.b === 0) {
+-          output.textContent = "No es una desigualdad válida.";
+-        } else if (coeffs.a === 0) {
+-          const x = -coeffs.c / coeffs.b;
+-          let sol;
+-          switch (operator) {
+-            case '<': sol = `x < ${x}`; break;
+-            case '<=': sol = `x ≤ ${x}`; break;
+-            case '>': sol = `x > ${x}`; break;
+-            case '>=': sol = `x ≥ ${x}`; break;
+-            case '==': sol = `x = ${x}`; break;
+-          }
+-          output.textContent = `Desigualdad lineal.\nRaíz: x = ${x}\nSolución: ${sol}`;
+-        } else {
+-          const D = coeffs.b ** 2 - 4 * coeffs.a * coeffs.c;
+-          if (D < 0) {
+-            const signo = coeffs.a > 0 ? 'positiva' : 'negativa';
+-            const tipo = (operator === '<' || operator === '<=') ? 'menor' : 'mayor';
+-            const conclusion = (signo === 'positiva' && tipo === 'mayor') ||
+-                               (signo === 'negativa' && tipo === 'menor')
+-                               ? "Todos los x reales la satisfacen."
+-                               : "Ningún x real la satisface.";
+-            output.textContent = `Desigualdad cuadrática sin raíces reales.\nComo la función cuadrática es ${signo}, la solución es:\n${conclusion}`;
+-            return;
+-          }
+-          const x1 = (-coeffs.b - Math.sqrt(D)) / (2 * coeffs.a);
+-          const x2 = (-coeffs.b + Math.sqrt(D)) / (2 * coeffs.a);
+-          const a = coeffs.a;
+-          let sol = "";
+-
+-          if (operator === '>') {
+-            sol = a > 0
+-              ? `x ∈ (-∞, ${x1.toFixed(2)}) ∪ (${x2.toFixed(2)}, ∞)`
+-              : `x ∈ (${x1.toFixed(2)}, ${x2.toFixed(2)})`;
+-          } else if (operator === '>=') {
+-            sol = a > 0
+-              ? `x ∈ (-∞, ${x1.toFixed(2)}] ∪ [${x2.toFixed(2)}, ∞)`
+-              : `x ∈ [${x1.toFixed(2)}, ${x2.toFixed(2)}]`;
+-          } else if (operator === '<') {
+-            sol = a > 0
+-              ? `x ∈ (${x1.toFixed(2)}, ${x2.toFixed(2)})`
+-              : `x ∈ (-∞, ${x1.toFixed(2)}) ∪ (${x2.toFixed(2)}, ∞)`;
+-          } else if (operator === '<=') {
+-            sol = a > 0
+-              ? `x ∈ [${x1.toFixed(2)}, ${x2.toFixed(2)}]`
+-              : `x ∈ (-∞, ${x1.toFixed(2)}] ∪ [${x2.toFixed(2)}, ∞)`;
+-          } else if (operator === '==') {
+-            sol = `x = ${x1.toFixed(2)} y x = ${x2.toFixed(2)}`;
+-          }
++  <script>
++    const form = document.getElementById('appointment-form');
++    const table = document.getElementById('appointments');
++    const tbody = table.querySelector('tbody');
++    const appointments = [];
+ 
+-          output.textContent = `Desigualdad cuadrática.\nRaíces: x₁ = ${x1.toFixed(2)}, x₂ = ${x2.toFixed(2)}\nSolución: ${sol}`;
+-        }
++    form.addEventListener('submit', function(event) {
++      event.preventDefault();
++      const patient = document.getElementById('patient').value;
++      const doctor = document.getElementById('doctor').value;
++      const date = document.getElementById('date').value;
++      const time = document.getElementById('time').value;
+ 
+-      } catch (err) {
+-        output.textContent = "Error al resolver: " + err.message;
+-      }
+-    }
++      appointments.push({ patient, doctor, date, time });
++      render();
++      form.reset();
++    });
+ 
+-    function getCoefficients(expr) {
+-      const parsed = expr.replace(/-/g, '+-').split('+');
+-      let a = 0, b = 0, c = 0;
+-      parsed.forEach(term => {
+-        if (term.includes('x^2')) {
+-          let coef = term.replace('x^2', '') || '1';
+-          if (coef === '-') coef = '-1';
+-          a += parseFloat(coef);
+-        } else if (term.includes('x')) {
+-          let coef = term.replace('x', '') || '1';
+-          if (coef === '-') coef = '-1';
+-          b += parseFloat(coef);
+-        } else if (term !== '') {
+-          c += parseFloat(term);
+-        }
++    function render() {
++      tbody.innerHTML = '';
++      appointments.forEach(app => {
++        const row = document.createElement('tr');
++        row.innerHTML = `<td>${app.patient}</td><td>${app.doctor}</td><td>${app.date}</td><td>${app.time}</td>`;
++        tbody.appendChild(row);
+       });
+-      return { a, b, c };
++      table.style.display = appointments.length ? 'table' : 'none';
+     }
+   </script>
+ </body>
+ </html>
+-
